@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Babbo Natale AI" />
+  <meta name="theme-color" content="#0b1320" />
   <title>Telefono • Babbo Natale AI</title>
   <style>
     :root {
@@ -14,111 +19,333 @@
       --glass-active: rgba(255, 255, 255, 0.92);
       --text-muted: rgba(255, 255, 255, 0.68);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
-      background: var(--bg-dark); color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-dark);
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
       overflow: hidden;
     }
+
     .screen {
-      position: fixed; inset: 0; display: none; flex-direction: column;
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
       padding: calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 24px);
     }
+
     .screen.active { display: flex; }
-    #contacts-screen { background: #000; gap: 14px; }
-    .header-row { display: flex; justify-content: space-between; align-items: center; }
-    h1 { margin: 0; font-size: 32px; font-weight: 700; }
+
+    #contacts-screen {
+      background: #000;
+      gap: 14px;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
     .pill-btn {
-      background: rgba(255,255,255,0.14); border: none; color: var(--ios-blue);
-      font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+      background: rgba(255,255,255,0.14);
+      border: none;
+      color: var(--ios-blue);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 999px;
+      cursor: pointer;
     }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.75);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .badge.ok {
+      background: rgba(48, 209, 88, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(48, 209, 88, 0.45);
+    }
+
+    .badge.warn {
+      background: rgba(251, 191, 36, 0.14);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .contacts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
     .contact-card {
-      display: flex; align-items: center; justify-content: space-between;
-      background: rgba(255,255,255,0.08); border-radius: 16px; padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 14px 16px;
     }
-    .contact-left { display: flex; align-items: center; gap: 14px; }
+
+    .contact-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
     .avatar {
-      width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
-      font-size: 24px; background: linear-gradient(135deg, #c81e1e, #7f1d1d);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      background: linear-gradient(135deg, #c81e1e, #7f1d1d);
+      flex-shrink: 0;
     }
-    .contact-name { font-size: 17px; font-weight: 600; }
+
+    .contact-name { font-size: 18px; font-weight: 600; }
     .contact-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
     .call-mini-btn {
-      width: 44px; height: 44px; border-radius: 50%; border: none;
-      background: var(--ios-green); color: #fff; font-size: 20px; cursor: pointer;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: var(--ios-green);
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
     }
+
     #call-screen {
-      justify-content: space-between; align-items: center; text-align: center;
-      background: radial-gradient(circle at 50% 24%, rgba(185, 28, 28, 0.42), rgba(7, 11, 18, 0.95) 65%);
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(185, 28, 28, 0.45), rgba(7, 11, 18, 0.96) 65%),
+        linear-gradient(180deg, #18263b 0%, #070b12 100%);
     }
-    .caller-top { margin-top: 20px; width: 100%; max-width: 380px; }
+
+    .caller-top {
+      margin-top: 18px;
+      width: 100%;
+      max-width: 400px;
+    }
+
     .santa-big-avatar {
-      width: 104px; height: 104px; border-radius: 50%; margin: 0 auto 12px;
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
       background: linear-gradient(135deg, #dc2626, #991b1b);
-      display: grid; place-items: center; font-size: 54px;
+      display: grid;
+      place-items: center;
+      font-size: 54px;
+      box-shadow: 0 12px 32px rgba(220, 38, 38, 0.35);
     }
-    .caller-name { font-size: 32px; font-weight: 600; }
+
+    .caller-name { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; }
     .caller-status { margin-top: 6px; font-size: 16px; color: rgba(255,255,255,0.88); min-height: 22px; }
+
     .subtitle-box {
-      margin: 14px auto 0; padding: 12px 14px; border-radius: 16px;
-      background: rgba(255,255,255,0.1); font-size: 15px; line-height: 1.4; min-height: 56px;
+      margin: 14px auto 0;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.1);
+      font-size: 15px;
+      line-height: 1.4;
+      color: #fff;
+      min-height: 58px;
+      max-height: 130px;
+      overflow-y: auto;
     }
-    .diag-text { margin-top: 8px; font-size: 12px; color: #fbbf24; min-height: 16px; }
-    .ask-row { display: flex; gap: 8px; margin-top: 12px; }
+
+    .diag-box {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #fde68a;
+      min-height: 18px;
+      line-height: 1.35;
+      padding: 0 6px;
+    }
+
+    .ask-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
     .ask-row input {
-      flex: 1; padding: 10px 12px; border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.12);
-      color: #fff; font-size: 14px; outline: none;
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
     }
+
     .ask-row button {
-      padding: 10px 14px; border-radius: 12px; border: none;
-      background: var(--ios-blue); color: #fff; font-weight: 600; cursor: pointer;
+      padding: 11px 15px;
+      border-radius: 12px;
+      border: none;
+      background: var(--ios-blue);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
     }
+
     .controls-grid {
-      width: 100%; max-width: 340px; display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 18px 24px; justify-items: center; margin-bottom: 14px;
+      width: 100%;
+      max-width: 340px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px 24px;
+      justify-items: center;
+      margin-bottom: 12px;
     }
-    .ctrl-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+    .ctrl-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
     .ctrl-btn {
-      width: 68px; height: 68px; border-radius: 50%; border: none;
-      background: var(--glass); color: #fff; font-size: 25px; display: grid; place-items: center; cursor: pointer;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: none;
+      background: var(--glass);
+      color: #fff;
+      font-size: 25px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
     }
+
     .ctrl-btn.active { background: var(--glass-active); color: #000; }
     .ctrl-btn.hangup { background: var(--ios-red); color: #fff; }
     .ctrl-btn.talk { background: var(--ios-green); color: #fff; }
-    .ctrl-label { font-size: 13px; }
+    .ctrl-label { font-size: 13px; color: rgba(255,255,255,0.92); }
+
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
-      align-items: center; justify-content: center; padding: 20px; z-index: 20;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
     }
+
     .modal-backdrop.open { display: flex; }
+
     .modal-card {
-      width: 100%; max-width: 380px; background: #1c1c1e; border-radius: 20px;
-      padding: 20px; display: flex; flex-direction: column; gap: 10px;
+      width: 100%;
+      max-width: 400px;
+      background: #1c1c1e;
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 92vh;
+      overflow-y: auto;
     }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.85);
+      margin-top: 4px;
+    }
+
     .modal-card input {
-      width: 100%; padding: 12px; border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.18); background: #2c2c2e; color: #fff; font-size: 14px;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: #2c2c2e;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
     }
-    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+
+    .modal-note {
+      font-size: 12px;
+      color: rgba(255,255,255,0.68);
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
   <section id="contacts-screen" class="screen active">
     <div class="header-row">
       <h1>Contatti</h1>
-      <button class="pill-btn" id="open-key-btn">API Key</button>
+      <button class="pill-btn" id="open-key-btn">Voci & API</button>
     </div>
-    <div class="contact-card">
-      <div class="contact-left">
-        <div class="avatar">🎅</div>
-        <div>
-          <div class="contact-name">Babbo Natale</div>
-          <div class="contact-sub">Polo Nord • Gemini REST</div>
+
+    <div class="status-strip">
+      <span class="badge" id="badge-eleven">ElevenLabs: non impostata</span>
+      <span class="badge" id="badge-voice">Voice ID: non impostato</span>
+      <span class="badge" id="badge-gemini">Gemini: opzionale</span>
+    </div>
+
+    <div class="contacts-list">
+      <div class="contact-card">
+        <div class="contact-left">
+          <div class="avatar">🎅</div>
+          <div>
+            <div class="contact-name">Babbo Natale</div>
+            <div class="contact-sub">Polo Nord • Chiamata diretta</div>
+          </div>
         </div>
+        <button class="call-mini-btn" id="start-santa-btn" aria-label="Chiama Babbo Natale">📞</button>
       </div>
-      <button class="call-mini-btn" id="start-santa-btn">📞</button>
     </div>
   </section>
 
@@ -128,29 +355,29 @@
       <div class="caller-name">Babbo Natale</div>
       <div class="caller-status" id="caller-status">Squillando...</div>
       <div class="subtitle-box" id="subtitle-box">Connessione al Polo Nord...</div>
-      <div class="diag-text" id="diag-text"></div>
+      <div class="diag-box" id="diag-box"></div>
       <div class="ask-row">
-        <input id="manual-input" type="text" placeholder="Scrivi qui cosa dire a Babbo Natale..." />
+        <input id="manual-input" type="text" placeholder="Oppure scrivi qui cosa dire..." />
         <button id="send-manual-btn">Invia</button>
       </div>
     </div>
 
     <div class="controls-grid">
       <div class="ctrl-wrap">
-        <button class="ctrl-btn" id="mute-btn">🎤</button>
+        <button class="ctrl-btn" id="mute-btn" aria-label="Muto">🎤</button>
         <span class="ctrl-label">Muto</span>
       </div>
       <div class="ctrl-wrap">
-        <button class="ctrl-btn talk" id="talk-btn">🗣️</button>
+        <button class="ctrl-btn talk" id="talk-btn" aria-label="Parla">🗣️</button>
         <span class="ctrl-label">Parla</span>
       </div>
       <div class="ctrl-wrap">
-        <button class="ctrl-btn active" id="speaker-btn">🔊</button>
+        <button class="ctrl-btn active" id="speaker-btn" aria-label="Vivavoce">🔊</button>
         <span class="ctrl-label">Vivavoce</span>
       </div>
       <div></div>
       <div class="ctrl-wrap">
-        <button class="ctrl-btn hangup" id="hangup-btn">📞</button>
+        <button class="ctrl-btn hangup" id="hangup-btn" aria-label="Chiudi">📞</button>
         <span class="ctrl-label">Chiudi</span>
       </div>
       <div></div>
@@ -159,11 +386,20 @@
 
   <div class="modal-backdrop" id="key-modal">
     <div class="modal-card">
-      <div style="font-size:18px;font-weight:700;">Gemini API Key</div>
-      <div style="font-size:12px;color:rgba(255,255,255,0.7);line-height:1.4;">
-        Usa una chiave valida di Google AI Studio (in genere inizia con <code>AIza...</code>).
+      <div style="font-size:18px;font-weight:700;">Voci & API</div>
+      <div class="modal-note">
+        Le chiavi vengono salvate solo nel browser di questo dispositivo (localStorage) e mai nel codice della pagina.
       </div>
-      <input id="api-key-input" type="password" placeholder="AIza..." />
+
+      <div class="field-label">1. ElevenLabs API Key (per la voce di Babbo Natale)</div>
+      <input id="eleven-key-input" type="password" placeholder="sk_..." />
+
+      <div class="field-label">2. ElevenLabs Voice ID</div>
+      <input id="eleven-voice-input" type="text" placeholder="es. pNInz6obpgDQGcFmaJgB" />
+
+      <div class="field-label">3. Gemini API Key (opzionale, per risposte dinamiche)</div>
+      <input id="gemini-key-input" type="password" placeholder="AIza..." />
+
       <div class="modal-actions">
         <button class="pill-btn" id="close-key-btn">Chiudi</button>
         <button class="pill-btn" id="save-key-btn" style="background:var(--ios-blue);color:#fff;">Salva</button>
@@ -174,54 +410,199 @@
   <script>
     const SYSTEM_PROMPT = `
 Sei Babbo Natale al telefono dal Polo Nord.
-Parla SOLO in italiano caldo, gioioso e paterno.
-Rispondi in 1-2 frasi brevi e varie, senza ripetere sempre la stessa frase.
+Parla SOLO in italiano caldo, allegro, profondo e paterno.
+Rispondi sempre in modo breve (1-2 frasi al massimo), naturale e adatto a una telefonata.
+Varia sempre le risposte senza ripetere la stessa frase.
 Non usare emoji, asterischi o elenchi puntati.
 `.trim();
 
-    let callEnded = false, isMuted = false, isSpeaker = true;
-    let callTimer = null, elapsed = 0, recognition = null, history = [];
-    let fallbackIndex = 0;
-    const FALLBACK = [
-      "Oh oh oh! Dimmi pure, cosa vorresti trovare sotto l'albero?",
-      "Le renne stanno riposando nella stalla, tu come hai passato l'anno?",
-      "Un ottimo desiderio! Ricordati di lasciare due biscotti per la notte."
+    const FALLBACK_LINES = [
+      "Oh oh oh! Buon Natale! Dimmi pure, qual è il tuo desiderio più grande quest'anno?",
+      "Oh oh oh! Che piacere sentirti! Le renne si stanno già preparando per la grande notte.",
+      "Oh oh oh! Lo segno subito sul grande registro dei regali! Hai fatto il bravo quest'anno?"
     ];
+
+    let audioCtx = null;
+    let ringTimer = null;
+    let callTimer = null;
+    let elapsed = 0;
+    let callEnded = false;
+    let isMuted = false;
+    let isSpeaker = true;
+    let recognition = null;
+    let activeAudio = null;
+    let history = [];
+    let fallbackIndex = 0;
 
     const contactsScreen = document.getElementById("contacts-screen");
     const callScreen = document.getElementById("call-screen");
     const statusEl = document.getElementById("caller-status");
     const subtitleEl = document.getElementById("subtitle-box");
-    const diagEl = document.getElementById("diag-text");
-    const keyModal = document.getElementById("key-modal");
-    const keyInput = document.getElementById("api-key-input");
+    const diagEl = document.getElementById("diag-box");
     const manualInput = document.getElementById("manual-input");
+
+    const keyModal = document.getElementById("key-modal");
+    const elevenKeyInput = document.getElementById("eleven-key-input");
+    const elevenVoiceInput = document.getElementById("eleven-voice-input");
+    const geminiKeyInput = document.getElementById("gemini-key-input");
+
+    const badgeEleven = document.getElementById("badge-eleven");
+    const badgeVoice = document.getElementById("badge-voice");
+    const badgeGemini = document.getElementById("badge-gemini");
+
+    function updateBadges() {
+      const ek = (localStorage.getItem("santa_eleven_key") || "").trim();
+      const ev = (localStorage.getItem("santa_eleven_voice") || "").trim();
+      const gk = (localStorage.getItem("santa_gemini_key") || "").trim();
+
+      badgeEleven.textContent = ek ? "ElevenLabs: salvata" : "ElevenLabs: non impostata";
+      badgeEleven.className = "badge " + (ek ? "ok" : "warn");
+
+      badgeVoice.textContent = ev ? "Voice ID: salvato" : "Voice ID: non impostato";
+      badgeVoice.className = "badge " + (ev ? "ok" : "warn");
+
+      badgeGemini.textContent = gk ? "Gemini: salvata" : "Gemini: opzionale";
+      badgeGemini.className = "badge " + (gk ? "ok" : "");
+    }
 
     function fmt(s) {
       return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
     }
 
-    function speak(text, onDone) {
-      subtitleEl.textContent = text;
-      if (!("speechSynthesis" in window)) { if (onDone) onDone(); return; }
+    function ensureAudioCtx() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx && AC) audioCtx = new AC();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playRing() {
+      stopRing();
+      ensureAudioCtx();
+      if (!audioCtx) return;
+      const beep = () => {
+        if (callEnded || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.setValueAtTime(425, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.04);
+        gain.gain.setValueAtTime(0.12, now + 0.85);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 1.0);
+      };
+      beep();
+      ringTimer = setInterval(beep, 2200);
+    }
+
+    function stopRing() {
+      if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+    }
+
+    function stopAudio() {
+      if (activeAudio) {
+        try { activeAudio.pause(); activeAudio.src = ""; } catch (_) {}
+        activeAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakBrowserFallback(text, onDone) {
+      if (!("speechSynthesis" in window)) {
+        if (onDone) onDone();
+        return;
+      }
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "it-IT";
-      u.pitch = 0.72;
-      u.rate = 0.9;
+      u.pitch = 0.9;
+      u.rate = 0.92;
       u.volume = isSpeaker ? 1 : 0.35;
-      const itVoice = (window.speechSynthesis.getVoices() || []).find(v => v.lang && v.lang.toLowerCase().startsWith("it"));
+      const voices = window.speechSynthesis.getVoices() || [];
+      const itVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("it"));
       if (itVoice) u.voice = itVoice;
       u.onend = () => { if (onDone) onDone(); };
       u.onerror = () => { if (onDone) onDone(); };
       window.speechSynthesis.speak(u);
     }
 
+    async function speakSanta(text, onDone) {
+      stopAudio();
+      subtitleEl.textContent = text;
+
+      const elevenKey = (localStorage.getItem("santa_eleven_key") || "").trim();
+      const voiceId = (localStorage.getItem("santa_eleven_voice") || "").trim();
+
+      if (!elevenKey || !voiceId) {
+        diagEl.textContent = "Inserisci sia ElevenLabs API Key che Voice ID in Voci & API per usare la voce realistica.";
+        speakBrowserFallback(text, onDone);
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+          method: "POST",
+          headers: {
+            "xi-api-key": elevenKey,
+            "Content-Type": "application/json",
+            "Accept": "audio/mpeg"
+          },
+          body: JSON.stringify({
+            text,
+            model_id: "eleven_multilingual_v2",
+            voice_settings: {
+              stability: 0.48,
+              similarity_boost: 0.78,
+              style: 0.30,
+              use_speaker_boost: true
+            }
+          })
+        });
+
+        if (!res.ok) {
+          let errMsg = `HTTP ${res.status}`;
+          try {
+            const errJson = await res.json();
+            if (errJson?.detail?.message) errMsg += `: ${errJson.detail.message}`;
+            else if (typeof errJson?.detail === "string") errMsg += `: ${errJson.detail}`;
+          } catch (_) {}
+          diagEl.textContent = `Errore ElevenLabs (${errMsg}). Uso voce browser di riserva.`;
+          speakBrowserFallback(text, onDone);
+          return;
+        }
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        activeAudio = new Audio(url);
+        activeAudio.volume = isSpeaker ? 1 : 0.35;
+        activeAudio.onended = () => {
+          URL.revokeObjectURL(url);
+          activeAudio = null;
+          if (onDone) onDone();
+        };
+        activeAudio.onerror = () => {
+          URL.revokeObjectURL(url);
+          activeAudio = null;
+          diagEl.textContent = "Errore riproduzione audio ElevenLabs.";
+          speakBrowserFallback(text, onDone);
+        };
+        diagEl.textContent = "Voce ElevenLabs attiva";
+        await activeAudio.play();
+      } catch (err) {
+        diagEl.textContent = `Errore rete ElevenLabs: ${err.message || err}`;
+        speakBrowserFallback(text, onDone);
+      }
+    }
+
     async function askGemini(userText) {
       const apiKey = (localStorage.getItem("santa_gemini_key") || "").trim();
       if (!apiKey) {
-        diagEl.textContent = "Nessuna API key salvata: uso risposte locali.";
-        return FALLBACK[fallbackIndex++ % FALLBACK.length];
+        return FALLBACK_LINES[fallbackIndex++ % FALLBACK_LINES.length];
       }
       history.push({ role: "user", parts: [{ text: userText }] });
       try {
@@ -240,19 +621,19 @@ Non usare emoji, asterischi o elenchi puntati.
         if (!res.ok) {
           const msg = data?.error?.message || `HTTP ${res.status}`;
           diagEl.textContent = `Errore Gemini (${res.status}): ${msg}`;
-          return FALLBACK[fallbackIndex++ % FALLBACK.length];
+          return FALLBACK_LINES[fallbackIndex++ % FALLBACK_LINES.length];
         }
-        diagEl.textContent = "Gemini AI collegato";
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || FALLBACK[fallbackIndex++ % FALLBACK.length];
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (!reply) return FALLBACK_LINES[fallbackIndex++ % FALLBACK_LINES.length];
         history.push({ role: "model", parts: [{ text: reply }] });
         return reply;
       } catch (err) {
-        diagEl.textContent = `Errore rete: ${err.message || err}`;
-        return FALLBACK[fallbackIndex++ % FALLBACK.length];
+        diagEl.textContent = `Errore rete Gemini: ${err.message || err}`;
+        return FALLBACK_LINES[fallbackIndex++ % FALLBACK_LINES.length];
       }
     }
 
-    async function sendUserMessage(text) {
+    async function handleUserInput(text) {
       const clean = (text || "").trim();
       if (!clean || callEnded) return;
       subtitleEl.textContent = `Tu: "${clean}"`;
@@ -260,50 +641,68 @@ Non usare emoji, asterischi o elenchi puntati.
       const reply = await askGemini(clean);
       if (callEnded) return;
       statusEl.textContent = `${fmt(elapsed)} • In linea`;
-      speak(reply);
+      speakSanta(reply);
     }
 
     function listenOnce() {
       if (callEnded || isMuted) return;
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        diagEl.textContent = "Microfono automatico non supportato: usa il campo testo qui sopra.";
+        diagEl.textContent = "Microfono automatico non supportato: scrivi qui sopra e premi Invia.";
         return;
       }
       if (recognition) { try { recognition.abort(); } catch (_) {} }
       recognition = new SR();
       recognition.lang = "it-IT";
       recognition.interimResults = false;
-      recognition.onstart = () => { statusEl.textContent = `${fmt(elapsed)} • Ti ascolta...`; };
+      recognition.onstart = () => {
+        statusEl.textContent = `${fmt(elapsed)} • Ti ascolta...`;
+      };
       recognition.onresult = (e) => {
         const transcript = e.results?.[0]?.[0]?.transcript || "";
-        sendUserMessage(transcript);
+        handleUserInput(transcript);
       };
       recognition.onerror = (e) => {
-        diagEl.textContent = `Microfono: ${e.error || "non disponibile"}. Puoi scrivere qui sopra.`;
+        diagEl.textContent = `Microfono: ${e.error || "non disponibile"}. Usa il campo testo qui sopra.`;
         statusEl.textContent = `${fmt(elapsed)} • In linea`;
       };
       recognition.start();
     }
 
     function startCall() {
-      callEnded = false; elapsed = 0; history = []; diagEl.textContent = "";
+      ensureAudioCtx();
+      callEnded = false;
+      elapsed = 0;
+      history = [];
+      diagEl.textContent = "";
       contactsScreen.classList.remove("active");
       callScreen.classList.add("active");
-      statusEl.textContent = "00:00 • In linea";
-      callTimer = setInterval(() => {
-        if (!callEnded) { elapsed += 1; statusEl.textContent = `${fmt(elapsed)} • In linea`; }
-      }, 1000);
-      speak("Oh oh oh! Pronto, sono Babbo Natale! Dimmi pure o scrivi qui sotto.", () => {
-        if (!callEnded && !isMuted) listenOnce();
-      });
+      statusEl.textContent = "Squillando...";
+      subtitleEl.textContent = "Connessione al Polo Nord...";
+      playRing();
+
+      setTimeout(() => {
+        if (callEnded) return;
+        stopRing();
+        statusEl.textContent = "00:00 • In linea";
+        callTimer = setInterval(() => {
+          if (!callEnded) {
+            elapsed += 1;
+            statusEl.textContent = `${fmt(elapsed)} • In linea`;
+          }
+        }, 1000);
+        speakSanta("Oh oh oh! Pronto, sono Babbo Natale! Dimmi pure o scrivi qui sotto.", () => {
+          if (!callEnded && !isMuted) listenOnce();
+        });
+      }, 1200);
     }
 
     function endCall() {
       callEnded = true;
+      stopRing();
+      stopAudio();
       if (callTimer) { clearInterval(callTimer); callTimer = null; }
       if (recognition) { try { recognition.abort(); } catch (_) {} recognition = null; }
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       callScreen.classList.remove("active");
       contactsScreen.classList.add("active");
     }
@@ -311,33 +710,50 @@ Non usare emoji, asterischi o elenchi puntati.
     document.getElementById("start-santa-btn").addEventListener("click", startCall);
     document.getElementById("hangup-btn").addEventListener("click", endCall);
     document.getElementById("talk-btn").addEventListener("click", listenOnce);
+
     document.getElementById("send-manual-btn").addEventListener("click", () => {
       const t = manualInput.value;
       manualInput.value = "";
-      sendUserMessage(t);
+      handleUserInput(t);
     });
+
     manualInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         const t = manualInput.value;
         manualInput.value = "";
-        sendUserMessage(t);
+        handleUserInput(t);
       }
     });
+
     document.getElementById("mute-btn").addEventListener("click", (e) => {
-      isMuted = !isMuted; e.currentTarget.classList.toggle("active", isMuted);
+      isMuted = !isMuted;
+      e.currentTarget.classList.toggle("active", isMuted);
     });
+
     document.getElementById("speaker-btn").addEventListener("click", (e) => {
-      isSpeaker = !isSpeaker; e.currentTarget.classList.toggle("active", isSpeaker);
+      isSpeaker = !isSpeaker;
+      e.currentTarget.classList.toggle("active", isSpeaker);
+      if (activeAudio) activeAudio.volume = isSpeaker ? 1 : 0.35;
     });
+
     document.getElementById("open-key-btn").addEventListener("click", () => {
-      keyInput.value = localStorage.getItem("santa_gemini_key") || "";
+      elevenKeyInput.value = localStorage.getItem("santa_eleven_key") || "";
+      elevenVoiceInput.value = localStorage.getItem("santa_eleven_voice") || "";
+      geminiKeyInput.value = localStorage.getItem("santa_gemini_key") || "";
       keyModal.classList.add("open");
     });
+
     document.getElementById("close-key-btn").addEventListener("click", () => keyModal.classList.remove("open"));
+
     document.getElementById("save-key-btn").addEventListener("click", () => {
-      localStorage.setItem("santa_gemini_key", keyInput.value.trim());
+      localStorage.setItem("santa_eleven_key", elevenKeyInput.value.trim());
+      localStorage.setItem("santa_eleven_voice", elevenVoiceInput.value.trim());
+      localStorage.setItem("santa_gemini_key", geminiKeyInput.value.trim());
+      updateBadges();
       keyModal.classList.remove("open");
     });
+
+    updateBadges();
   </script>
 </body>
 </html>
