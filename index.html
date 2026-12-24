@@ -1,25 +1,8 @@
-
-
-
-
-Marco Rocco
-Plus
-
-
-index-semplice
-
-Esporta
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Babbo Natale AI" />
-  <meta name="theme-color" content="#0b1320" />
   <title>Telefono • Babbo Natale AI</title>
   <style>
     :root {
@@ -31,228 +14,93 @@ Esporta
       --glass-active: rgba(255, 255, 255, 0.92);
       --text-muted: rgba(255, 255, 255, 0.68);
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: var(--bg-dark);
-      color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg-dark); color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
       overflow: hidden;
     }
-
     .screen {
-      position: fixed;
-      inset: 0;
-      display: none;
-      flex-direction: column;
+      position: fixed; inset: 0; display: none; flex-direction: column;
       padding: calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 24px);
     }
-
     .screen.active { display: flex; }
-
-    #contacts-screen {
-      background: #000;
-      gap: 14px;
-    }
-
-    .header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 32px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
+    #contacts-screen { background: #000; gap: 14px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; }
+    h1 { margin: 0; font-size: 32px; font-weight: 700; }
     .pill-btn {
-      background: rgba(255,255,255,0.12);
-      border: none;
-      color: var(--ios-blue);
-      font-size: 14px;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 999px;
-      cursor: pointer;
+      background: rgba(255,255,255,0.14); border: none; color: var(--ios-blue);
+      font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer;
     }
-
-    .contacts-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      overflow-y: auto;
-    }
-
     .contact-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.08); border-radius: 16px; padding: 14px 16px;
     }
-
-    .contact-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
+    .contact-left { display: flex; align-items: center; gap: 14px; }
     .avatar {
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 24px;
-      background: linear-gradient(135deg, #c81e1e, #7f1d1d);
-      flex-shrink: 0;
+      width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 24px; background: linear-gradient(135deg, #c81e1e, #7f1d1d);
     }
-
     .contact-name { font-size: 17px; font-weight: 600; }
     .contact-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
-
     .call-mini-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: none;
-      background: var(--ios-green);
-      color: #fff;
-      font-size: 20px;
-      cursor: pointer;
+      width: 44px; height: 44px; border-radius: 50%; border: none;
+      background: var(--ios-green); color: #fff; font-size: 20px; cursor: pointer;
     }
-
     #call-screen {
-      justify-content: space-between;
-      align-items: center;
-      text-align: center;
-      background:
-        radial-gradient(circle at 50% 24%, rgba(185, 28, 28, 0.42), rgba(7, 11, 18, 0.94) 65%),
-        linear-gradient(180deg, #18263b 0%, #070b12 100%);
+      justify-content: space-between; align-items: center; text-align: center;
+      background: radial-gradient(circle at 50% 24%, rgba(185, 28, 28, 0.42), rgba(7, 11, 18, 0.95) 65%);
     }
-
-    .call-content {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .caller-top { margin-top: 28px; width: 100%; max-width: 380px; }
-
+    .caller-top { margin-top: 20px; width: 100%; max-width: 380px; }
     .santa-big-avatar {
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      margin: 0 auto 14px;
+      width: 104px; height: 104px; border-radius: 50%; margin: 0 auto 12px;
       background: linear-gradient(135deg, #dc2626, #991b1b);
-      display: grid;
-      place-items: center;
-      font-size: 58px;
-      box-shadow: 0 12px 32px rgba(220, 38, 38, 0.35);
+      display: grid; place-items: center; font-size: 54px;
     }
-
-    .caller-name { font-size: 34px; font-weight: 600; letter-spacing: -0.02em; }
-    .caller-status { margin-top: 8px; font-size: 17px; color: rgba(255,255,255,0.88); min-height: 22px; }
-
+    .caller-name { font-size: 32px; font-weight: 600; }
+    .caller-status { margin-top: 6px; font-size: 16px; color: rgba(255,255,255,0.88); min-height: 22px; }
     .subtitle-box {
-      margin: 18px auto 0;
-      padding: 12px 16px;
-      border-radius: 16px;
-      background: rgba(255,255,255,0.1);
-      font-size: 15px;
-      line-height: 1.4;
-      color: #fff;
-      min-height: 54px;
-      max-width: 340px;
+      margin: 14px auto 0; padding: 12px 14px; border-radius: 16px;
+      background: rgba(255,255,255,0.1); font-size: 15px; line-height: 1.4; min-height: 56px;
     }
-
+    .diag-text { margin-top: 8px; font-size: 12px; color: #fbbf24; min-height: 16px; }
+    .ask-row { display: flex; gap: 8px; margin-top: 12px; }
+    .ask-row input {
+      flex: 1; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.12);
+      color: #fff; font-size: 14px; outline: none;
+    }
+    .ask-row button {
+      padding: 10px 14px; border-radius: 12px; border: none;
+      background: var(--ios-blue); color: #fff; font-weight: 600; cursor: pointer;
+    }
     .controls-grid {
-      width: 100%;
-      max-width: 340px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px 24px;
-      justify-items: center;
-      margin-bottom: 18px;
+      width: 100%; max-width: 340px; display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 18px 24px; justify-items: center; margin-bottom: 14px;
     }
-
-    .ctrl-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-
+    .ctrl-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .ctrl-btn {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      border: none;
-      background: var(--glass);
-      color: #fff;
-      font-size: 26px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
+      width: 68px; height: 68px; border-radius: 50%; border: none;
+      background: var(--glass); color: #fff; font-size: 25px; display: grid; place-items: center; cursor: pointer;
     }
-
     .ctrl-btn.active { background: var(--glass-active); color: #000; }
     .ctrl-btn.hangup { background: var(--ios-red); color: #fff; }
     .ctrl-btn.talk { background: var(--ios-green); color: #fff; }
-    .ctrl-label { font-size: 13px; color: rgba(255,255,255,0.9); }
-
+    .ctrl-label { font-size: 13px; }
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 20;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
+      align-items: center; justify-content: center; padding: 20px; z-index: 20;
     }
-
     .modal-backdrop.open { display: flex; }
-
     .modal-card {
-      width: 100%;
-      max-width: 380px;
-      background: #1c1c1e;
-      border-radius: 20px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      width: 100%; max-width: 380px; background: #1c1c1e; border-radius: 20px;
+      padding: 20px; display: flex; flex-direction: column; gap: 10px;
     }
-
-    .field-label { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.8); }
-
     .modal-card input {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.18);
-      background: #2c2c2e;
-      color: #fff;
-      font-size: 14px;
-      outline: none;
+      width: 100%; padding: 12px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18); background: #2c2c2e; color: #fff; font-size: 14px;
     }
-
-    .modal-note { font-size: 12px; color: rgba(255,255,255,0.68); line-height: 1.4; }
     .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
   </style>
 </head>
@@ -262,48 +110,59 @@ Esporta
       <h1>Contatti</h1>
       <button class="pill-btn" id="open-key-btn">API Key</button>
     </div>
-    <div class="contacts-list" id="contacts-list"></div>
+    <div class="contact-card">
+      <div class="contact-left">
+        <div class="avatar">🎅</div>
+        <div>
+          <div class="contact-name">Babbo Natale</div>
+          <div class="contact-sub">Polo Nord • Gemini REST</div>
+        </div>
+      </div>
+      <button class="call-mini-btn" id="start-santa-btn">📞</button>
+    </div>
   </section>
 
   <section id="call-screen" class="screen">
-    <div class="call-content">
-      <div class="caller-top">
-        <div class="santa-big-avatar">🎅</div>
-        <div class="caller-name" id="caller-name">Babbo Natale</div>
-        <div class="caller-status" id="caller-status">Squillando...</div>
-        <div class="subtitle-box" id="subtitle-box">Pronto al collegamento con il Polo Nord...</div>
+    <div class="caller-top">
+      <div class="santa-big-avatar">🎅</div>
+      <div class="caller-name">Babbo Natale</div>
+      <div class="caller-status" id="caller-status">Squillando...</div>
+      <div class="subtitle-box" id="subtitle-box">Connessione al Polo Nord...</div>
+      <div class="diag-text" id="diag-text"></div>
+      <div class="ask-row">
+        <input id="manual-input" type="text" placeholder="Scrivi qui cosa dire a Babbo Natale..." />
+        <button id="send-manual-btn">Invia</button>
       </div>
+    </div>
 
-      <div class="controls-grid">
-        <div class="ctrl-wrap">
-          <button class="ctrl-btn" id="mute-btn">🎤</button>
-          <span class="ctrl-label">Muto</span>
-        </div>
-        <div class="ctrl-wrap">
-          <button class="ctrl-btn talk" id="talk-btn">🗣️</button>
-          <span class="ctrl-label">Parla</span>
-        </div>
-        <div class="ctrl-wrap">
-          <button class="ctrl-btn active" id="speaker-btn">🔊</button>
-          <span class="ctrl-label">Vivavoce</span>
-        </div>
-        <div></div>
-        <div class="ctrl-wrap">
-          <button class="ctrl-btn hangup" id="hangup-btn">📞</button>
-          <span class="ctrl-label">Chiudi</span>
-        </div>
-        <div></div>
+    <div class="controls-grid">
+      <div class="ctrl-wrap">
+        <button class="ctrl-btn" id="mute-btn">🎤</button>
+        <span class="ctrl-label">Muto</span>
       </div>
+      <div class="ctrl-wrap">
+        <button class="ctrl-btn talk" id="talk-btn">🗣️</button>
+        <span class="ctrl-label">Parla</span>
+      </div>
+      <div class="ctrl-wrap">
+        <button class="ctrl-btn active" id="speaker-btn">🔊</button>
+        <span class="ctrl-label">Vivavoce</span>
+      </div>
+      <div></div>
+      <div class="ctrl-wrap">
+        <button class="ctrl-btn hangup" id="hangup-btn">📞</button>
+        <span class="ctrl-label">Chiudi</span>
+      </div>
+      <div></div>
     </div>
   </section>
 
   <div class="modal-backdrop" id="key-modal">
     <div class="modal-card">
-      <div style="font-size:18px;font-weight:700;">Chiave Gemini (Opzionale)</div>
-      <div class="modal-note">
-        Questa versione non cade MAI. Se lasci vuoto il campo o la chiave non va, Babbo Natale risponde lo stesso con frasi natalizie.
+      <div style="font-size:18px;font-weight:700;">Gemini API Key</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.7);line-height:1.4;">
+        Usa una chiave valida di Google AI Studio (in genere inizia con <code>AIza...</code>).
       </div>
-      <div class="field-label">Gemini API Key</div>
       <input id="api-key-input" type="password" placeholder="AIza..." />
       <div class="modal-actions">
         <button class="pill-btn" id="close-key-btn">Chiudi</button>
@@ -316,114 +175,43 @@ Esporta
     const SYSTEM_PROMPT = `
 Sei Babbo Natale al telefono dal Polo Nord.
 Parla SOLO in italiano caldo, gioioso e paterno.
-Rispondi sempre in modo breve (1-2 frasi al massimo), iniziando spesso con "Oh oh oh!".
-Non usare mai emoji, asterischi o elenchi puntati.
+Rispondi in 1-2 frasi brevi e varie, senza ripetere sempre la stessa frase.
+Non usare emoji, asterischi o elenchi puntati.
 `.trim();
 
-    const FALLBACK_LINES = [
-      "Oh oh oh! Buon Natale! Dimmi pure, qual è il tuo desiderio più grande quest'anno?",
-      "Oh oh oh! Che bella voce! Le renne sono già pronte e la neve scende forte sul Polo Nord!",
-      "Oh oh oh! Lo segno subito sul grande libro dei regali! Hai fatto il bravo quest'anno?"
+    let callEnded = false, isMuted = false, isSpeaker = true;
+    let callTimer = null, elapsed = 0, recognition = null, history = [];
+    let fallbackIndex = 0;
+    const FALLBACK = [
+      "Oh oh oh! Dimmi pure, cosa vorresti trovare sotto l'albero?",
+      "Le renne stanno riposando nella stalla, tu come hai passato l'anno?",
+      "Un ottimo desiderio! Ricordati di lasciare due biscotti per la notte."
     ];
-
-    let audioCtx = null;
-    let ringTimer = null;
-    let callTimer = null;
-    let elapsed = 0;
-    let callEnded = false;
-    let isMuted = false;
-    let isSpeaker = true;
-    let recognition = null;
-    let history = [];
 
     const contactsScreen = document.getElementById("contacts-screen");
     const callScreen = document.getElementById("call-screen");
-    const contactsList = document.getElementById("contacts-list");
-    const callerStatusEl = document.getElementById("caller-status");
-    const subtitleBoxEl = document.getElementById("subtitle-box");
+    const statusEl = document.getElementById("caller-status");
+    const subtitleEl = document.getElementById("subtitle-box");
+    const diagEl = document.getElementById("diag-text");
     const keyModal = document.getElementById("key-modal");
-    const apiKeyInput = document.getElementById("api-key-input");
+    const keyInput = document.getElementById("api-key-input");
+    const manualInput = document.getElementById("manual-input");
 
-    function renderContacts() {
-      contactsList.innerHTML = `
-        <div class="contact-card">
-          <div class="contact-left">
-            <div class="avatar">🎅</div>
-            <div>
-              <div class="contact-name">Babbo Natale</div>
-              <div class="contact-sub">Polo Nord • Chiamata diretta</div>
-            </div>
-          </div>
-          <button class="call-mini-btn" id="start-santa-btn">📞</button>
-        </div>
-      `;
-      document.getElementById("start-santa-btn").addEventListener("click", startCall);
-    }
-
-    function ensureAudioCtx() {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtx && AC) audioCtx = new AC();
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    }
-
-    function playRing() {
-      stopRing();
-      ensureAudioCtx();
-      if (!audioCtx) return;
-      const beep = () => {
-        if (callEnded || !audioCtx) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.frequency.setValueAtTime(425, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.04);
-        gain.gain.setValueAtTime(0.12, now + 0.85);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 1.0);
-      };
-      beep();
-      ringTimer = setInterval(beep, 2200);
-    }
-
-    function stopRing() {
-      if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
-    }
-
-    function formatTime(s) {
+    function fmt(s) {
       return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
     }
 
-    function pickVoice() {
-      if (!("speechSynthesis" in window)) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      const it = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("it"));
-      if (!it.length) return null;
-      const pref = ["luca", "paolo", "cosimo", "diego", "giorgio"];
-      for (const k of pref) {
-        const m = it.find(v => v.name.toLowerCase().includes(k));
-        if (m) return m;
-      }
-      return it[0];
-    }
-
     function speak(text, onDone) {
-      subtitleBoxEl.textContent = text;
-      if (!("speechSynthesis" in window)) {
-        if (onDone) setTimeout(onDone, 1800);
-        return;
-      }
+      subtitleEl.textContent = text;
+      if (!("speechSynthesis" in window)) { if (onDone) onDone(); return; }
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "it-IT";
       u.pitch = 0.72;
-      u.rate = 0.88;
+      u.rate = 0.9;
       u.volume = isSpeaker ? 1 : 0.35;
-      const v = pickVoice();
-      if (v) u.voice = v;
+      const itVoice = (window.speechSynthesis.getVoices() || []).find(v => v.lang && v.lang.toLowerCase().startsWith("it"));
+      if (itVoice) u.voice = itVoice;
       u.onend = () => { if (onDone) onDone(); };
       u.onerror = () => { if (onDone) onDone(); };
       window.speechSynthesis.speak(u);
@@ -431,7 +219,10 @@ Non usare mai emoji, asterischi o elenchi puntati.
 
     async function askGemini(userText) {
       const apiKey = (localStorage.getItem("santa_gemini_key") || "").trim();
-      if (!apiKey) return FALLBACK_LINES[history.length % FALLBACK_LINES.length];
+      if (!apiKey) {
+        diagEl.textContent = "Nessuna API key salvata: uso risposte locali.";
+        return FALLBACK[fallbackIndex++ % FALLBACK.length];
+      }
       history.push({ role: "user", parts: [{ text: userText }] });
       try {
         const res = await fetch(
@@ -441,80 +232,75 @@ Non usare mai emoji, asterischi o elenchi puntati.
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-              contents: history.slice(-6)
+              contents: history.slice(-8)
             })
           }
         );
-        if (!res.ok) return FALLBACK_LINES[history.length % FALLBACK_LINES.length];
         const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (!reply) return FALLBACK_LINES[0];
+        if (!res.ok) {
+          const msg = data?.error?.message || `HTTP ${res.status}`;
+          diagEl.textContent = `Errore Gemini (${res.status}): ${msg}`;
+          return FALLBACK[fallbackIndex++ % FALLBACK.length];
+        }
+        diagEl.textContent = "Gemini AI collegato";
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || FALLBACK[fallbackIndex++ % FALLBACK.length];
         history.push({ role: "model", parts: [{ text: reply }] });
         return reply;
-      } catch (_) {
-        return FALLBACK_LINES[history.length % FALLBACK_LINES.length];
+      } catch (err) {
+        diagEl.textContent = `Errore rete: ${err.message || err}`;
+        return FALLBACK[fallbackIndex++ % FALLBACK.length];
       }
+    }
+
+    async function sendUserMessage(text) {
+      const clean = (text || "").trim();
+      if (!clean || callEnded) return;
+      subtitleEl.textContent = `Tu: "${clean}"`;
+      statusEl.textContent = `${fmt(elapsed)} • Sta pensando...`;
+      const reply = await askGemini(clean);
+      if (callEnded) return;
+      statusEl.textContent = `${fmt(elapsed)} • In linea`;
+      speak(reply);
     }
 
     function listenOnce() {
       if (callEnded || isMuted) return;
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        subtitleBoxEl.textContent = "Il browser non supporta il microfono automatico: riprova con Chrome.";
+        diagEl.textContent = "Microfono automatico non supportato: usa il campo testo qui sopra.";
         return;
       }
       if (recognition) { try { recognition.abort(); } catch (_) {} }
       recognition = new SR();
       recognition.lang = "it-IT";
       recognition.interimResults = false;
-      recognition.onstart = () => {
-        callerStatusEl.textContent = `${formatTime(elapsed)} • Ti ascolta...`;
+      recognition.onstart = () => { statusEl.textContent = `${fmt(elapsed)} • Ti ascolta...`; };
+      recognition.onresult = (e) => {
+        const transcript = e.results?.[0]?.[0]?.transcript || "";
+        sendUserMessage(transcript);
       };
-      recognition.onresult = async (e) => {
-        const text = e.results?.[0]?.[0]?.transcript || "";
-        if (!text || callEnded) return;
-        subtitleBoxEl.textContent = `Tu: "${text}"`;
-        callerStatusEl.textContent = `${formatTime(elapsed)} • Sta pensando...`;
-        const reply = await askGemini(text);
-        if (callEnded) return;
-        callerStatusEl.textContent = `${formatTime(elapsed)} • In linea`;
-        speak(reply);
-      };
-      recognition.onerror = () => {
-        callerStatusEl.textContent = `${formatTime(elapsed)} • Tocca "Parla"`;
+      recognition.onerror = (e) => {
+        diagEl.textContent = `Microfono: ${e.error || "non disponibile"}. Puoi scrivere qui sopra.`;
+        statusEl.textContent = `${fmt(elapsed)} • In linea`;
       };
       recognition.start();
     }
 
     function startCall() {
-      ensureAudioCtx();
-      callEnded = false;
-      elapsed = 0;
-      history = [];
+      callEnded = false; elapsed = 0; history = []; diagEl.textContent = "";
       contactsScreen.classList.remove("active");
       callScreen.classList.add("active");
-      callerStatusEl.textContent = "Squillando...";
-      subtitleBoxEl.textContent = "Connessione al Polo Nord...";
-      playRing();
-
-      setTimeout(() => {
-        if (callEnded) return;
-        stopRing();
-        callerStatusEl.textContent = "00:00 • In linea";
-        callTimer = setInterval(() => {
-          if (callEnded) return;
-          elapsed += 1;
-          callerStatusEl.textContent = `${formatTime(elapsed)} • In linea`;
-        }, 1000);
-        speak("Oh oh oh! Pronto, chi parla? Sono Babbo Natale! Tocca il tasto verde Parla per dirmi quello che vuoi!", () => {
-          if (!callEnded && !isMuted) listenOnce();
-        });
-      }, 1500);
+      statusEl.textContent = "00:00 • In linea";
+      callTimer = setInterval(() => {
+        if (!callEnded) { elapsed += 1; statusEl.textContent = `${fmt(elapsed)} • In linea`; }
+      }, 1000);
+      speak("Oh oh oh! Pronto, sono Babbo Natale! Dimmi pure o scrivi qui sotto.", () => {
+        if (!callEnded && !isMuted) listenOnce();
+      });
     }
 
     function endCall() {
       callEnded = true;
-      stopRing();
       if (callTimer) { clearInterval(callTimer); callTimer = null; }
       if (recognition) { try { recognition.abort(); } catch (_) {} recognition = null; }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -522,28 +308,36 @@ Non usare mai emoji, asterischi o elenchi puntati.
       contactsScreen.classList.add("active");
     }
 
+    document.getElementById("start-santa-btn").addEventListener("click", startCall);
     document.getElementById("hangup-btn").addEventListener("click", endCall);
     document.getElementById("talk-btn").addEventListener("click", listenOnce);
+    document.getElementById("send-manual-btn").addEventListener("click", () => {
+      const t = manualInput.value;
+      manualInput.value = "";
+      sendUserMessage(t);
+    });
+    manualInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const t = manualInput.value;
+        manualInput.value = "";
+        sendUserMessage(t);
+      }
+    });
     document.getElementById("mute-btn").addEventListener("click", (e) => {
-      isMuted = !isMuted;
-      e.currentTarget.classList.toggle("active", isMuted);
+      isMuted = !isMuted; e.currentTarget.classList.toggle("active", isMuted);
     });
     document.getElementById("speaker-btn").addEventListener("click", (e) => {
-      isSpeaker = !isSpeaker;
-      e.currentTarget.classList.toggle("active", isSpeaker);
+      isSpeaker = !isSpeaker; e.currentTarget.classList.toggle("active", isSpeaker);
     });
-
     document.getElementById("open-key-btn").addEventListener("click", () => {
-      apiKeyInput.value = localStorage.getItem("santa_gemini_key") || "";
+      keyInput.value = localStorage.getItem("santa_gemini_key") || "";
       keyModal.classList.add("open");
     });
     document.getElementById("close-key-btn").addEventListener("click", () => keyModal.classList.remove("open"));
     document.getElementById("save-key-btn").addEventListener("click", () => {
-      localStorage.setItem("santa_gemini_key", apiKeyInput.value.trim());
+      localStorage.setItem("santa_gemini_key", keyInput.value.trim());
       keyModal.classList.remove("open");
     });
-
-    renderContacts();
   </script>
 </body>
 </html>
