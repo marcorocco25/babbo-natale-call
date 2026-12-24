@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_content = """<!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
@@ -49,7 +49,6 @@
       display: flex;
     }
 
-    /* CONTATTI (iOS Phone style) */
     #contacts-screen {
       background: #000;
       gap: 14px;
@@ -145,7 +144,6 @@
       cursor: pointer;
     }
 
-    /* SCHERMATA CHIAMATA iOS + SFONDO BABBO NATALE */
     #call-screen {
       justify-content: space-between;
       align-items: center;
@@ -289,7 +287,6 @@
       color: rgba(255,255,255,0.9);
     }
 
-    /* Modale Impostazioni Gemini Live */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -314,6 +311,8 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .field-label {
@@ -349,7 +348,6 @@
   </style>
 </head>
 <body>
-  <!-- SCHERMATA CONTATTI -->
   <section id="contacts-screen" class="screen active">
     <div class="header-row">
       <h1>Contatti</h1>
@@ -359,7 +357,6 @@
     <div class="contacts-list" id="contacts-list"></div>
   </section>
 
-  <!-- SCHERMATA CHIAMATA -->
   <section id="call-screen" class="screen">
     <div class="call-scrim"></div>
     <div class="call-content">
@@ -368,7 +365,7 @@
         <div class="caller-status" id="caller-status">Connessione al Polo Nord...</div>
         <div class="live-badge" id="live-badge" style="display:none;">
           <span class="live-dot"></span>
-          <span>Gemini Live</span>
+          <span id="live-mode-label">AI Attiva</span>
         </div>
         <div class="timer-bar-wrap">
           <div class="timer-bar" id="timer-bar"></div>
@@ -398,28 +395,29 @@
     </div>
   </section>
 
-  <!-- MODALE GEMINI LIVE -->
   <div class="modal-backdrop" id="key-modal">
     <div class="modal-card">
-      <div style="font-size:18px;font-weight:700;">Impostazioni Gemini Live</div>
+      <div style="font-size:18px;font-weight:700;">Impostazioni Babbo Natale</div>
       <div class="modal-note">
-        Inserisci la tua <b>Gemini API Key</b> (da Google AI Studio). La chiamata userà la voce audio nativa in tempo reale (WebSocket), fluida e senza pause.
+        Se la chiamata Live cade subito, l'app passa in automatico alla modalità stabile (senza disconnessioni).
       </div>
 
-      <div class="field-label">Gemini API Key (obbligatoria per la voce Live)</div>
+      <div class="field-label">Gemini API Key (opzionale per AI, funziona anche senza)</div>
       <input id="api-key-input" type="password" placeholder="AIza..." />
 
-      <div class="field-label">Voce di Babbo Natale</div>
+      <div class="field-label">ElevenLabs API Key (opzionale per voce realistica)</div>
+      <input id="eleven-key-input" type="password" placeholder="sk_..." />
+
+      <div class="field-label">ElevenLabs Voice ID (opzionale)</div>
+      <input id="eleven-voice-input" type="text" placeholder="es. pNInz6obpgDQGcFmaJgB" />
+
+      <div class="field-label">Voce Live (se supportata)</div>
       <select id="voice-select">
         <option value="Charon">Charon (profonda, calma e calda)</option>
         <option value="Fenrir">Fenrir (grave ed energica)</option>
         <option value="Orus">Orus (maschile decisa)</option>
         <option value="Puck">Puck (vivace e allegra)</option>
       </select>
-
-      <div class="modal-note">
-        La chiave viene salvata solo in <code>localStorage</code> su questo iPhone/Mac.
-      </div>
 
       <div class="modal-actions">
         <button class="pill-btn" id="close-key-btn">Chiudi</button>
@@ -430,23 +428,29 @@
 
   <script>
     const CONTACTS = [
-      { id: "santa", name: "Babbo Natale", role: "Polo Nord • Live AI", isAI: true },
+      { id: "santa", name: "Babbo Natale", role: "Polo Nord • AI", isAI: true },
       { id: "elf", name: "Elfo Berni", role: "Laboratorio Giocattoli", isAI: false },
       { id: "rudolph", name: "Rudolph", role: "Scuderia Renne", isAI: false },
       { id: "mrs", name: "Mamma Natale", role: "Cucina Biscotti", isAI: false }
     ];
 
     const SYSTEM_PROMPT = `
-Sei Babbo Natale al telefono dal Polo Nord in diretta vocale con un bambino o un adulto.
-Parla SOLO in italiano naturale, caldo, gioioso, con una voce profonda e avvolgente da vero Babbo Natale.
-Inizia subito salutando con "Oh oh oh! Pronto, chi parla?" in modo spontaneo.
-Rispondi in modo breve (1-2 frasi al massimo per turno), fluido e conversazionale come una vera telefonata.
-Fai finta di sentire le renne o gli elfi ogni tanto, ma resta sempre amichevole e divertente.
+Sei Babbo Natale al telefono dal Polo Nord con un bambino o un adulto.
+Parla SOLO in italiano caldo, gioioso, con tono profondo e avvolgente da vero Babbo Natale.
+Rispondi in modo breve (1-2 frasi al massimo), naturale e adatto a una telefonata.
 Non leggere mai simboli, emoji o asterischi.
 `.trim();
 
+    const FALLBACK_LINES = [
+      "Oh oh oh! Buon Natale! Dimmi pure, qual è il tuo desiderio più grande?",
+      "Che meraviglia sentirti! Le renne sono già pronte e la neve scende sul Polo Nord.",
+      "Fantastico, lo segno subito nel grande registro dei regali!"
+    ];
+
+    const EXCUSE_LINE = "Oh oh oh, devo scappare! Rudolph ha appena acceso il naso rosso e la slitta sta decollando. Buon Natale, ciao!";
+    const DEFAULT_ELEVEN_VOICE = "pNInz6obpgDQGcFmaJgB";
     const MAX_SECONDS = 90;
-    const EXCUSE_AT_SECOND = 75;
+    const EXCUSE_AT_SECOND = 72;
 
     let ws = null;
     let audioCtx = null;
@@ -460,8 +464,13 @@ Non leggere mai simboli, emoji o asterischi.
     let isSpeaker = true;
     let excuseSent = false;
     let callEnded = false;
+    let liveReady = false;
+    let liveFallbackTriggered = false;
     let nextPlayTime = 0;
     let activeSources = [];
+    let activeAudio = null;
+    let recognition = null;
+    let history = [];
 
     const contactsScreen = document.getElementById("contacts-screen");
     const callScreen = document.getElementById("call-screen");
@@ -470,12 +479,15 @@ Non leggere mai simboli, emoji o asterischi.
     const callerNameEl = document.getElementById("caller-name");
     const callerStatusEl = document.getElementById("caller-status");
     const liveBadgeEl = document.getElementById("live-badge");
+    const liveModeLabelEl = document.getElementById("live-mode-label");
     const timerBarEl = document.getElementById("timer-bar");
     const muteBtn = document.getElementById("mute-btn");
     const speakerBtn = document.getElementById("speaker-btn");
     const hangupBtn = document.getElementById("hangup-btn");
     const keyModal = document.getElementById("key-modal");
     const apiKeyInput = document.getElementById("api-key-input");
+    const elevenKeyInput = document.getElementById("eleven-key-input");
+    const elevenVoiceInput = document.getElementById("eleven-voice-input");
     const voiceSelect = document.getElementById("voice-select");
 
     function renderContacts(filter = "") {
@@ -550,13 +562,22 @@ Non leggere mai simboli, emoji o asterischi.
       nextPlayTime = audioCtx ? audioCtx.currentTime : 0;
     }
 
+    function stopCurrentSpeech() {
+      clearAudioQueue();
+      if (activeAudio) {
+        try { activeAudio.pause(); activeAudio.src = ""; } catch (_) {}
+        activeAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
     function base64ToInt16Array(base64) {
       const binary = atob(base64);
       const len = binary.length;
       const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
       return new Int16Array(bytes.buffer);
     }
 
@@ -574,18 +595,14 @@ Non leggere mai simboli, emoji o asterischi.
       if (!audioCtx || callEnded) return;
       const int16 = base64ToInt16Array(base64);
       const float32 = new Float32Array(int16.length);
-      for (let i = 0; i < int16.length; i++) {
-        float32[i] = int16[i] / 32768;
-      }
+      for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768;
       const buffer = audioCtx.createBuffer(1, float32.length, 24000);
       buffer.copyToChannel(float32, 0);
 
       const src = audioCtx.createBufferSource();
       src.buffer = buffer;
-
       const gain = audioCtx.createGain();
       gain.gain.value = isSpeaker ? 1.0 : 0.35;
-
       src.connect(gain);
       gain.connect(audioCtx.destination);
 
@@ -593,7 +610,6 @@ Non leggere mai simboli, emoji o asterischi.
       if (nextPlayTime < now) nextPlayTime = now + 0.03;
       src.start(nextPlayTime);
       nextPlayTime += buffer.duration;
-
       activeSources.push(src);
       src.onended = () => {
         activeSources = activeSources.filter(x => x !== src);
@@ -633,46 +649,30 @@ Non leggere mai simboli, emoji o asterischi.
     }
 
     async function startMicrophoneStreaming() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        callerStatusEl.textContent = "Microfono non supportato";
-        return;
-      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
       try {
         micStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-          }
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
         });
         const ctx = ensureAudioContext();
         micSource = ctx.createMediaStreamSource(micStream);
         micProcessor = ctx.createScriptProcessor(4096, 1, 1);
-
         micProcessor.onaudioprocess = (e) => {
-          if (callEnded || isMuted || !ws || ws.readyState !== WebSocket.OPEN) return;
+          if (callEnded || isMuted || !liveReady || !ws || ws.readyState !== WebSocket.OPEN) return;
           const input = e.inputBuffer.getChannelData(0);
           const pcm16Buffer = downsampleTo16kPcm(input, ctx.sampleRate);
-          const base64Audio = arrayBufferToBase64(pcm16Buffer);
           ws.send(JSON.stringify({
             realtimeInput: {
-              mediaChunks: [{
-                mimeType: "audio/pcm;rate=16000",
-                data: base64Audio
-              }]
+              mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcm16Buffer) }]
             }
           }));
         };
-
         micSource.connect(micProcessor);
-        // Evita feedback locale tenendo il nodo connesso con gain 0
         const silentGain = ctx.createGain();
         silentGain.gain.value = 0;
         micProcessor.connect(silentGain);
         silentGain.connect(ctx.destination);
-      } catch (err) {
-        callerStatusEl.textContent = "Consenti il microfono";
-      }
+      } catch (_) {}
     }
 
     function stopMicrophone() {
@@ -690,6 +690,182 @@ Non leggere mai simboli, emoji o asterischi.
       }
     }
 
+    function pickBestItalianVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const itVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("it"));
+      if (!itVoices.length) return null;
+      const preferred = ["luca", "paolo", "cosimo", "diego", "giorgio", "enhanced", "premium"];
+      for (const kw of preferred) {
+        const match = itVoices.find(v => v.name.toLowerCase().includes(kw));
+        if (match) return match;
+      }
+      return itVoices[0];
+    }
+
+    function speakLocalFallback(text, onDone) {
+      if (!("speechSynthesis" in window)) {
+        if (onDone) setTimeout(onDone, 1800);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "it-IT";
+      utter.pitch = 0.72;
+      utter.rate = 0.90;
+      utter.volume = isSpeaker ? 1 : 0.35;
+      const bestVoice = pickBestItalianVoice();
+      if (bestVoice) utter.voice = bestVoice;
+      utter.onend = () => { if (onDone) onDone(); };
+      utter.onerror = () => { if (onDone) onDone(); };
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function speakWithElevenLabs(text, apiKey, voiceId, onDone) {
+      const targetVoice = voiceId || DEFAULT_ELEVEN_VOICE;
+      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(targetVoice)}`, {
+        method: "POST",
+        headers: {
+          "xi-api-key": apiKey,
+          "Content-Type": "application/json",
+          "Accept": "audio/mpeg"
+        },
+        body: JSON.stringify({
+          text,
+          model_id: "eleven_multilingual_v2",
+          voice_settings: { stability: 0.45, similarity_boost: 0.75, style: 0.35, use_speaker_boost: true }
+        })
+      });
+      if (!res.ok) throw new Error("ElevenLabs error");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      activeAudio = new Audio(url);
+      activeAudio.volume = isSpeaker ? 1 : 0.35;
+      activeAudio.onended = () => { URL.revokeObjectURL(url); activeAudio = null; if (onDone) onDone(); };
+      activeAudio.onerror = () => { URL.revokeObjectURL(url); activeAudio = null; speakLocalFallback(text, onDone); };
+      await activeAudio.play();
+    }
+
+    async function speakSanta(text, onDone) {
+      stopCurrentSpeech();
+      const elevenKey = (localStorage.getItem("santa_eleven_key") || "").trim();
+      const elevenVoice = (localStorage.getItem("santa_eleven_voice") || "").trim();
+      if (elevenKey) {
+        try {
+          await speakWithElevenLabs(text, elevenKey, elevenVoice, onDone);
+          return;
+        } catch (_) {}
+      }
+      speakLocalFallback(text, onDone);
+    }
+
+    async function askSantaRest(userText) {
+      const apiKey = (localStorage.getItem("santa_gemini_key") || "").trim();
+      if (!apiKey) {
+        return FALLBACK_LINES[history.length % FALLBACK_LINES.length];
+      }
+      history.push({ role: "user", parts: [{ text: userText }] });
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              contents: history.slice(-6)
+            })
+          }
+        );
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || FALLBACK_LINES[0];
+        history.push({ role: "model", parts: [{ text: reply }] });
+        return reply;
+      } catch (_) {
+        return FALLBACK_LINES[0];
+      }
+    }
+
+    function startSpeechRecognitionFallback() {
+      stopSpeechRecognitionFallback();
+      if (isMuted || callEnded || excuseSent) return;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return;
+      try {
+        recognition = new SR();
+        recognition.lang = "it-IT";
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        recognition.onstart = () => {
+          callerStatusEl.textContent = `${formatTime(elapsedSeconds)} • Ti ascolta...`;
+        };
+        recognition.onresult = async (event) => {
+          const transcript = event.results?.[0]?.[0]?.transcript || "";
+          if (!transcript || callEnded || excuseSent) return;
+          callerStatusEl.textContent = `${formatTime(elapsedSeconds)} • Sta parlando...`;
+          const reply = await askSantaRest(transcript);
+          if (callEnded || excuseSent) return;
+          speakSanta(reply, () => {
+            if (!callEnded && !excuseSent) startSpeechRecognitionFallback();
+          });
+        };
+        recognition.start();
+      } catch (_) {}
+    }
+
+    function stopSpeechRecognitionFallback() {
+      if (recognition) {
+        try { recognition.abort(); } catch (_) {}
+        recognition = null;
+      }
+    }
+
+    function startCallTimer(mode) {
+      if (callTimer) clearInterval(callTimer);
+      callTimer = setInterval(() => {
+        if (callEnded) return;
+        elapsedSeconds += 1;
+        timerBarEl.style.width = `${Math.min(100, (elapsedSeconds / MAX_SECONDS) * 100)}%`;
+        callerStatusEl.textContent = `${formatTime(elapsedSeconds)} • ${isMuted ? "Muto" : "In linea"}`;
+
+        if (elapsedSeconds === EXCUSE_AT_SECOND && !excuseSent) {
+          excuseSent = true;
+          if (mode === "live" && ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({
+              clientContent: {
+                turns: [{ role: "user", parts: [{ text: "Saluta ora dicendo che Rudolph ti chiama e la slitta sta partendo." }] }],
+                turnComplete: true
+              }
+            }));
+          } else {
+            stopSpeechRecognitionFallback();
+            speakSanta(EXCUSE_LINE, () => setTimeout(endCall, 900));
+          }
+        } else if (elapsedSeconds >= MAX_SECONDS) {
+          endCall();
+        }
+      }, 1000);
+    }
+
+    function switchToStableFallback(reason) {
+      if (callEnded || liveFallbackTriggered) return;
+      liveFallbackTriggered = true;
+      liveReady = false;
+      stopMicrophone();
+      if (ws) {
+        try { ws.close(); } catch (_) {}
+        ws = null;
+      }
+      stopRingTone();
+      liveBadgeEl.style.display = "inline-flex";
+      liveModeLabelEl.textContent = "Modalità Stabile";
+      callerStatusEl.textContent = "00:00 • Sta parlando...";
+      startCallTimer("fallback");
+      speakSanta("Oh oh oh! Pronto, chi parla? Dimmi pure!", () => {
+        if (!callEnded && !excuseSent) startSpeechRecognitionFallback();
+      });
+    }
+
     function formatTime(sec) {
       const m = String(Math.floor(sec / 60)).padStart(2, "0");
       const s = String(sec % 60).padStart(2, "0");
@@ -700,77 +876,47 @@ Non leggere mai simboli, emoji o asterischi.
       const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
       ws = new WebSocket(wsUrl);
 
+      const guardTimer = setTimeout(() => {
+        if (!liveReady && !callEnded) switchToStableFallback("timeout");
+      }, 4500);
+
       ws.onopen = () => {
         if (callEnded) { ws.close(); return; }
-        const setupMsg = {
+        ws.send(JSON.stringify({
           setup: {
             model: "models/gemini-2.0-flash-exp",
             generationConfig: {
               responseModalities: ["AUDIO"],
               speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: {
-                    voiceName: voiceName || "Charon"
-                  }
-                }
+                voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceName || "Charon" } }
               }
             },
-            systemInstruction: {
-              parts: [{ text: SYSTEM_PROMPT }]
-            }
+            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }
           }
-        };
-        ws.send(JSON.stringify(setupMsg));
+        }));
       };
 
       ws.onmessage = async (event) => {
         if (callEnded) return;
         let text = event.data;
-        if (event.data instanceof Blob) {
-          text = await event.data.text();
-        }
+        if (event.data instanceof Blob) text = await event.data.text();
         try {
           const msg = JSON.parse(text);
-
           if (msg.setupComplete) {
+            clearTimeout(guardTimer);
+            liveReady = true;
             stopRingTone();
             liveBadgeEl.style.display = "inline-flex";
+            liveModeLabelEl.textContent = "Gemini Live";
             callerStatusEl.textContent = "00:00 • In linea";
             await startMicrophoneStreaming();
-
-            // Fa iniziare subito Babbo Natale
+            startCallTimer("live");
             ws.send(JSON.stringify({
               clientContent: {
-                turns: [{
-                  role: "user",
-                  parts: [{ text: "Ho appena risposto al telefono. Salutami subito come Babbo Natale." }]
-                }],
+                turns: [{ role: "user", parts: [{ text: "Ho appena risposto al telefono. Salutami subito come Babbo Natale." }] }],
                 turnComplete: true
               }
             }));
-
-            callTimer = setInterval(() => {
-              if (callEnded) return;
-              elapsedSeconds += 1;
-              const pct = Math.min(100, (elapsedSeconds / MAX_SECONDS) * 100);
-              timerBarEl.style.width = `${pct}%`;
-              callerStatusEl.textContent = `${formatTime(elapsedSeconds)} • ${isMuted ? "Muto" : "In linea"}`;
-
-              if (elapsedSeconds === EXCUSE_AT_SECOND && !excuseSent && ws && ws.readyState === WebSocket.OPEN) {
-                excuseSent = true;
-                ws.send(JSON.stringify({
-                  clientContent: {
-                    turns: [{
-                      role: "user",
-                      parts: [{ text: "Tra pochi secondi devi chiudere: saluta ora dicendo che Rudolph ti chiama e la slitta sta partendo." }]
-                    }],
-                    turnComplete: true
-                  }
-                }));
-              } else if (elapsedSeconds >= MAX_SECONDS) {
-                endCall();
-              }
-            }, 1000);
           }
 
           const parts = msg?.serverContent?.modelTurn?.parts || [];
@@ -779,25 +925,21 @@ Non leggere mai simboli, emoji o asterischi.
               playPcm24k(part.inlineData.data);
             }
           }
-
-          if (msg?.serverContent?.interrupted) {
-            clearAudioQueue();
-          }
-        } catch (err) {
-          console.error("Errore parsing Gemini Live:", err);
-        }
+          if (msg?.serverContent?.interrupted) clearAudioQueue();
+        } catch (_) {}
       };
 
       ws.onerror = () => {
-        stopRingTone();
-        callerStatusEl.textContent = "Errore connessione API";
+        clearTimeout(guardTimer);
+        switchToStableFallback("ws_error");
       };
 
       ws.onclose = () => {
-        if (!callEnded) {
-          stopRingTone();
-          callerStatusEl.textContent = "Chiamata terminata";
-          setTimeout(endCall, 1200);
+        clearTimeout(guardTimer);
+        if (!callEnded && !liveReady) {
+          switchToStableFallback("ws_closed");
+        } else if (!callEnded) {
+          endCall();
         }
       };
     }
@@ -806,7 +948,10 @@ Non leggere mai simboli, emoji o asterischi.
       ensureAudioContext();
       callEnded = false;
       excuseSent = false;
+      liveReady = false;
+      liveFallbackTriggered = false;
       elapsedSeconds = 0;
+      history = [];
       nextPlayTime = 0;
       timerBarEl.style.width = "0%";
       liveBadgeEl.style.display = "none";
@@ -830,30 +975,28 @@ Non leggere mai simboli, emoji o asterischi.
       const apiKey = (localStorage.getItem("santa_gemini_key") || "").trim();
       const voiceName = localStorage.getItem("santa_gemini_voice") || "Charon";
 
+      callerStatusEl.textContent = "Squillando...";
+      playItalianRingTone();
+
       if (!apiKey) {
-        callerStatusEl.textContent = "Inserisci Gemini API Key in Voci & API";
         setTimeout(() => {
-          endCall();
-          apiKeyInput.value = "";
-          voiceSelect.value = voiceName;
-          keyModal.classList.add("open");
+          if (!callEnded) switchToStableFallback("no_key");
         }, 1600);
         return;
       }
 
-      callerStatusEl.textContent = "Squillando...";
-      playItalianRingTone();
       setTimeout(() => {
-        if (callEnded) return;
-        connectGeminiLive(apiKey, voiceName);
-      }, 1400);
+        if (!callEnded) connectGeminiLive(apiKey, voiceName);
+      }, 1200);
     }
 
     function endCall() {
       callEnded = true;
+      liveReady = false;
       stopRingTone();
       stopMicrophone();
-      clearAudioQueue();
+      stopSpeechRecognitionFallback();
+      stopCurrentSpeech();
       liveBadgeEl.style.display = "none";
       if (callTimer) {
         clearInterval(callTimer);
@@ -870,14 +1013,14 @@ Non leggere mai simboli, emoji o asterischi.
     muteBtn.addEventListener("click", () => {
       isMuted = !isMuted;
       muteBtn.classList.toggle("active", isMuted);
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        callerStatusEl.textContent = `${formatTime(elapsedSeconds)} • ${isMuted ? "Muto" : "In linea"}`;
-      }
+      if (isMuted) stopSpeechRecognitionFallback();
+      else if (!callEnded && !excuseSent && liveFallbackTriggered) startSpeechRecognitionFallback();
     });
 
     speakerBtn.addEventListener("click", () => {
       isSpeaker = !isSpeaker;
       speakerBtn.classList.toggle("active", isSpeaker);
+      if (activeAudio) activeAudio.volume = isSpeaker ? 1 : 0.35;
       ensureAudioContext();
     });
 
@@ -886,6 +1029,8 @@ Non leggere mai simboli, emoji o asterischi.
 
     document.getElementById("open-key-btn").addEventListener("click", () => {
       apiKeyInput.value = localStorage.getItem("santa_gemini_key") || "";
+      elevenKeyInput.value = localStorage.getItem("santa_eleven_key") || "";
+      elevenVoiceInput.value = localStorage.getItem("santa_eleven_voice") || "";
       voiceSelect.value = localStorage.getItem("santa_gemini_voice") || "Charon";
       keyModal.classList.add("open");
     });
@@ -894,6 +1039,8 @@ Non leggere mai simboli, emoji o asterischi.
 
     document.getElementById("save-key-btn").addEventListener("click", () => {
       localStorage.setItem("santa_gemini_key", apiKeyInput.value.trim());
+      localStorage.setItem("santa_eleven_key", elevenKeyInput.value.trim());
+      localStorage.setItem("santa_eleven_voice", elevenVoiceInput.value.trim());
       localStorage.setItem("santa_gemini_voice", voiceSelect.value);
       keyModal.classList.remove("open");
     });
@@ -902,3 +1049,10 @@ Non leggere mai simboli, emoji o asterischi.
   </script>
 </body>
 </html>
+"""
+
+with open("index-v4.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("Salvato index-v4.html, byte:", len(html_content.encode("utf-8")))
+
